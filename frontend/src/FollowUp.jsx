@@ -76,6 +76,7 @@ export default function FollowUp({ id, onBack }) {
       <button onClick={onBack}>Back</button>
       <h2>{contract.customer.name}</h2>
       <p>{contract.customer.phone} · {contract.appliance} · {contract.start_date} to {contract.expiry_date} · {contract.status}</p>
+      {contract.status === "lost" && <p>Lost reason: {contract.lost_reason}</p>}
       {error && <p className="lapsed">{error}</p>}
 
       {contract.status === "active" && (

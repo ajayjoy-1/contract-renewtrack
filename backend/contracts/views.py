@@ -35,6 +35,19 @@ class ContractList(generics.ListAPIView):
     filter_backends = [filters.SearchFilter]
     search_fields = ["customer__name", "customer__phone"]
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        wanted = self.request.query_params.get("status")
+        today = timezone.localdate()
+
+        if wanted == "active":
+            return queryset.filter(status=Contract.Status.ACTIVE, expiry_date__gte=today)
+        if wanted == "lapsed":
+            return queryset.filter(status=Contract.Status.ACTIVE, expiry_date__lt=today)
+        if wanted in (Contract.Status.RENEWED, Contract.Status.LOST):
+            return queryset.filter(status=wanted)
+        return queryset
+
 
 class ContractDetail(generics.RetrieveAPIView):
     queryset = Contract.objects.select_related("customer", "appliance")
