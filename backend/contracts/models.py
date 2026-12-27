@@ -1,6 +1,6 @@
 from django.db import models
 from django.utils import timezone
-
+from django.db.models.functions import Lower
 
 class Customer(models.Model):
     name = models.CharField(max_length=100)
@@ -11,11 +11,23 @@ class Customer(models.Model):
         return f"{self.name} ({self.phone})"
 
 
+class Appliance(models.Model):
+    name = models.CharField(max_length=50)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="unique_appliance_name",
+                violation_error_message="This appliance already exists.",
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class Contract(models.Model):
-    class Appliance(models.TextChoices):
-        AC = "ac", "AC"
-        WASHING_MACHINE = "washing_machine", "Washing machine"
-        PURIFIER = "purifier", "Water purifier"
 
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"
@@ -23,7 +35,7 @@ class Contract(models.Model):
         LOST = "lost", "Lost"
 
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="contracts")
-    appliance = models.CharField(max_length=20, choices=Appliance.choices)
+    appliance = models.ForeignKey(Appliance, on_delete=models.PROTECT, related_name="contracts")
     start_date = models.DateField()
     expiry_date = models.DateField()
     amount = models.DecimalField(max_digits=8, decimal_places=2)
@@ -43,7 +55,7 @@ class Contract(models.Model):
         return self.status == self.Status.ACTIVE and self.days_left < 0
 
     def __str__(self):
-        return f"{self.customer.name} - {self.get_appliance_display()}"
+        return f"{self.customer.name} - {self.appliance.name}"
 
 
 class FollowUp(models.Model):
