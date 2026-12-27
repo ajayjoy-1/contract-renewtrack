@@ -9,4 +9,5 @@ urlpatterns = [
     path("contracts/<int:pk>/followups/", views.AddFollowUp.as_view()),
     path("contracts/<int:pk>/renew/", views.RenewContract.as_view()),
     path("contracts/<int:pk>/lost/", views.MarkLost.as_view()),
+    path("dashboard/", views.Dashboard.as_view()),
 ]

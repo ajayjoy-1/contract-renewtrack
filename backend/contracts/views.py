@@ -1,5 +1,5 @@
 from datetime import timedelta
-from django.db.models import Case, Q, Value, When
+from django.db.models import Case, Q, Value, When, Count
 from django.utils import timezone
 from rest_framework import filters, generics
 from .models import Contract, FollowUp
@@ -112,5 +112,37 @@ class MarkLost(APIView):
         return Response(ContractSerializer(contract).data)
 
 
+class Dashboard(APIView):
+    def get(self, request):
+        today = timezone.localdate()
+        active = Contract.objects.filter(status=Contract.Status.ACTIVE)
+
+        def expiring_within(days):
+            return active.filter(
+                expiry_date__range=(today, today + timedelta(days=days))
+            ).count()
+
+        lapsed = active.filter(expiry_date__lt=today).count()
+        renewed = Contract.objects.filter(status=Contract.Status.RENEWED).count()
+        lost = Contract.objects.filter(status=Contract.Status.LOST).count()
+
+        decided = renewed + lost + lapsed
+        renewal_rate = round(renewed * 100 / decided) if decided else None
+
+        loss_reasons = (
+            Contract.objects.filter(status=Contract.Status.LOST)
+            .values("lost_reason")
+            .annotate(total=Count("id"))
+            .order_by("-total")
+        )
+
+        return Response({
+            "expiring_7": expiring_within(7),
+            "expiring_15": expiring_within(15),
+            "expiring_30": expiring_within(30),
+            "lapsed": lapsed,
+            "renewal_rate": renewal_rate,
+            "loss_reasons": list(loss_reasons),
+        })
     
     
