@@ -1,2 +1,10 @@
 body { font-family: system-ui, sans-serif; margin: 24px; }
 input, button { display: block; margin: 8px 0; padding: 10px; }
+
+button { display: inline-block; margin-right: 8px; }
+.cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.card { border: 1px solid #ccc; border-radius: 8px; padding: 16px; min-width: 140px; }
+.card strong { display: block; font-size: 28px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+.lapsed { color: #b91c1c; font-weight: bold; }

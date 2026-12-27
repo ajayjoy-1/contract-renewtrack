@@ -1,5 +1,7 @@
 import { useState } from "react";
 import Login from "./Login";
+import Dashboard from "./Dashboard";
+
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -13,8 +15,11 @@ export default function App() {
 
   return (
     <main>
-      <h1>Logged in</h1>
+      <h1>RenewTrack</h1>
+      <Dashboard />
       <button onClick={logout}>Log out</button>
     </main>
   );
 }
+
+
