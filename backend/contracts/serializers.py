@@ -1,7 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
-
-from .models import Contract, Customer, FollowUp
+from .models import Contract, Customer, FollowUp, Appliance
+from .importer import clean_phone
 
 class CustomerSerializer(serializers.ModelSerializer):
     class Meta:
@@ -55,3 +55,23 @@ class RenewSerializer(serializers.Serializer):
 class LostSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=200)
     
+
+class ApplianceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appliance
+        fields = ["id", "name"]
+
+
+class NewContractSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=100)
+    phone = serializers.CharField(max_length=20)
+    address = serializers.CharField(required=False, allow_blank=True)
+    appliance = serializers.PrimaryKeyRelatedField(queryset=Appliance.objects.all())
+    start_date = serializers.DateField()
+    amount = serializers.DecimalField(max_digits=8, decimal_places=2, min_value=1)
+
+    def validate_phone(self, value):
+        try:
+            return clean_phone(value)
+        except ValueError as error:
+            raise serializers.ValidationError(str(error))

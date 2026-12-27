@@ -11,5 +11,7 @@ urlpatterns = [
     path("contracts/<int:pk>/lost/", views.MarkLost.as_view()),
     path("dashboard/", views.Dashboard.as_view()),
     path("import/", views.ImportContracts.as_view()),
+    path("appliances/", views.ApplianceList.as_view()),
+    path("contracts/add/", views.AddContract.as_view()),
     path("login/", obtain_auth_token),
 ]

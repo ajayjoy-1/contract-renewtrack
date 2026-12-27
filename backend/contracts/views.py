@@ -2,8 +2,8 @@ from datetime import timedelta
 from django.db.models import Case, Q, Value, When, Count
 from django.utils import timezone
 from rest_framework import filters, generics
-from .models import Contract, FollowUp
-from .serializers import (ContractDetailSerializer,ContractSerializer,FollowUpSerializer,LostSerializer,RenewSerializer,)
+from .models import Contract, FollowUp, Appliance, Customer
+from .serializers import (ContractDetailSerializer,ContractSerializer,FollowUpSerializer,LostSerializer,RenewSerializer,ApplianceSerializer,NewContractSerializer)
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -178,3 +178,31 @@ class ImportContracts(APIView):
         except Exception as error:
             raise ValidationError(f"Could not read the file: {error}")
         return Response(result)
+
+
+class ApplianceList(generics.ListAPIView):
+    queryset = Appliance.objects.order_by("name")
+    serializer_class = ApplianceSerializer
+    pagination_class = None
+
+
+class AddContract(APIView):
+    @transaction.atomic
+    def post(self, request):
+        serializer = NewContractSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        customer, _ = Customer.objects.get_or_create(
+            phone=data["phone"],
+            defaults={"name": data["name"], "address": data.get("address", "")},
+        )
+        start = data["start_date"]
+        if customer.contracts.filter(appliance=data["appliance"], start_date=start).exists():
+            raise ValidationError("This contract already exists.")
+
+        contract = Contract.objects.create(
+            customer=customer, appliance=data["appliance"],
+            start_date=start, expiry_date=one_year_end(start), amount=data["amount"],
+        )
+        return Response(ContractSerializer(contract).data, status=status.HTTP_201_CREATED)    

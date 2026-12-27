@@ -4,6 +4,8 @@ import Dashboard from "./Dashboard";
 import FollowUp from "./FollowUp";
 import Contracts from "./Contracts";
 import ImportExcel from "./ImportExcel";
+import AddContract from "./AddContract";
+
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -31,14 +33,17 @@ export default function App() {
         <button onClick={() => show("contracts")}>All contracts</button>
         <button onClick={() => show("import")}>Import Excel</button>
         <button onClick={logout}>Log out</button>
+        <button onClick={() => show("add")}>Add contract</button>
       </nav>
-      {selected ? (
-        <FollowUp id={selected} onBack={() => setSelected(null)} />
-      ) : screen === "contracts" ? (
-        <Contracts onOpen={setSelected} />
-      ) : screen === "import" ? (
-        <ImportExcel />
-      ) : (
+           {selected ? (
+        <FollowUp id={selected} onBack={() => setSelected(null)} />) 
+        : screen === "contracts" ? (
+        <Contracts onOpen={setSelected} />) 
+        : screen === "import" ? (
+        <ImportExcel />) 
+        : screen === "add" ? (         
+        <AddContract /> ) 
+        : (
         <Dashboard onOpen={setSelected} />
       )}
     </main>
