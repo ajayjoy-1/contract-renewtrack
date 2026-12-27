@@ -1,11 +1,31 @@
 from datetime import timedelta
-
 from django.db.models import Case, Q, Value, When
 from django.utils import timezone
 from rest_framework import filters, generics
+from .models import Contract, FollowUp
+from .serializers import (ContractDetailSerializer,ContractSerializer,FollowUpSerializer,LostSerializer,RenewSerializer,)
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .models import Contract
-from .serializers import ContractDetailSerializer, ContractSerializer
+
+def get_active_contract(pk):
+    contract = get_object_or_404(Contract.objects.select_for_update(), pk=pk)
+    if contract.status != Contract.Status.ACTIVE:
+        raise ValidationError("This contract is already closed.")
+    return contract
+
+
+def one_year_end(start):
+    try:
+        next_year = start.replace(year=start.year + 1)
+    except ValueError:  # start is 29 February
+        next_year = start.replace(year=start.year + 1, month=3, day=1)
+    return next_year - timedelta(days=1)
+
 
 class ContractList(generics.ListAPIView):
     queryset = Contract.objects.select_related("customer", "appliance").order_by("expiry_date", "id")
@@ -39,4 +59,58 @@ class CallList(generics.ListAPIView):
         )
 
 
+class AddFollowUp(APIView):
+    @transaction.atomic
+    def post(self, request, pk):
+        contract = get_active_contract(pk)
+        serializer = FollowUpSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        contract.next_call_date = serializer.validated_data.pop("next_call_date", None)
+        contract.save()
+        serializer.save(contract=contract)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class RenewContract(APIView):
+    @transaction.atomic
+    def post(self, request, pk):
+        old = get_active_contract(pk)
+        serializer = RenewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        today = timezone.localdate()
+        start = old.expiry_date + timedelta(days=1) if old.expiry_date >= today else today
+
+        new = Contract.objects.create(
+            customer=old.customer,
+            appliance=old.appliance,
+            start_date=start,
+            expiry_date=one_year_end(start),
+            amount=serializer.validated_data["amount"],
+            previous_contract=old,
+        )
+        old.status = Contract.Status.RENEWED
+        old.next_call_date = None
+        old.save()
+        FollowUp.objects.create(contract=old, outcome=FollowUp.Outcome.RENEWED)
+        return Response(ContractSerializer(new).data, status=status.HTTP_201_CREATED)
+
+
+class MarkLost(APIView):
+    @transaction.atomic
+    def post(self, request, pk):
+        contract = get_active_contract(pk)
+        serializer = LostSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        reason = serializer.validated_data["reason"]
+        contract.status = Contract.Status.LOST
+        contract.lost_reason = reason
+        contract.next_call_date = None
+        contract.save()
+        FollowUp.objects.create(contract=contract, outcome=FollowUp.Outcome.LOST, note=reason)
+        return Response(ContractSerializer(contract).data)
+
+
+    
     
