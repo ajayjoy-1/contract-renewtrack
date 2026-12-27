@@ -30,8 +30,8 @@ export default function FollowUp({ id, onBack }) {
   async function send(action, body, after) {
     setError("");
     try {
-      await api(`/contracts/${id}/${action}/`, { method: "POST", body });
-      after();
+      const data = await api(`/contracts/${id}/${action}/`, { method: "POST", body });
+      after(data);
     } catch (e) {
       setError(e.message);
     }
@@ -54,7 +54,12 @@ export default function FollowUp({ id, onBack }) {
 
   function renew(e) {
     e.preventDefault();
-    if (window.confirm(`Renew for ₹${amount}?`)) send("renew", { amount }, onBack);
+    if (window.confirm(`Renew for ₹${amount}?`)) {
+      send("renew", { amount }, (saved) => {
+        window.alert(`Renewed from ${saved.start_date} to ${saved.expiry_date}`);
+        onBack();
+      });
+    }
   }
 
   function markLost(e) {
@@ -70,7 +75,7 @@ export default function FollowUp({ id, onBack }) {
     <>
       <button onClick={onBack}>Back</button>
       <h2>{contract.customer.name}</h2>
-      <p>{contract.customer.phone} · {contract.appliance} · expires {contract.expiry_date} · {contract.status}</p>
+      <p>{contract.customer.phone} · {contract.appliance} · {contract.start_date} to {contract.expiry_date} · {contract.status}</p>
       {error && <p className="lapsed">{error}</p>}
 
       {contract.status === "active" && (

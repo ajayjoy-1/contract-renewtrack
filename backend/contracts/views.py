@@ -77,6 +77,8 @@ class RenewContract(APIView):
     @transaction.atomic
     def post(self, request, pk):
         old = get_active_contract(pk)
+        if old.days_left > 30:
+            raise ValidationError("Renewal opens 30 days before expiry.")
         serializer = RenewSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
