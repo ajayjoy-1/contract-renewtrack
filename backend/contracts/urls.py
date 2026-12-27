@@ -1,5 +1,5 @@
 from django.urls import path
-
+from rest_framework.authtoken.views import obtain_auth_token
 from . import views
 
 urlpatterns = [
@@ -11,4 +11,5 @@ urlpatterns = [
     path("contracts/<int:pk>/lost/", views.MarkLost.as_view()),
     path("dashboard/", views.Dashboard.as_view()),
     path("import/", views.ImportContracts.as_view()),
+    path("login/", obtain_auth_token),
 ]
