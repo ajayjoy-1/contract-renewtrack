@@ -10,6 +10,8 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser
+from .importer import import_contracts
 
 
 def get_active_contract(pk):
@@ -145,4 +147,19 @@ class Dashboard(APIView):
             "loss_reasons": list(loss_reasons),
         })
     
-    
+
+
+class ImportContracts(APIView):
+    parser_classes = [MultiPartParser]
+
+    def post(self, request):
+        file = request.FILES.get("file")
+        if not file or not file.name.lower().endswith(".xlsx"):
+            raise ValidationError("Please upload an .xlsx file.")
+        if file.size > 2 * 1024 * 1024:
+            raise ValidationError("File must be under 2 MB.")
+        try:
+            result = import_contracts(file)
+        except Exception as error:
+            raise ValidationError(f"Could not read the file: {error}")
+        return Response(result)
