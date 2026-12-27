@@ -1,10 +1,12 @@
 import { useState } from "react";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
+import FollowUp from "./FollowUp";
 
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
+  const [selected, setSelected] = useState(null);
 
   if (!token) return <Login onLogin={setToken} />;
 
@@ -16,7 +18,11 @@ export default function App() {
   return (
     <main>
       <h1>RenewTrack</h1>
-      <Dashboard />
+            {selected ? (
+        <FollowUp id={selected} onBack={() => setSelected(null)} />
+      ) : (
+        <Dashboard onOpen={setSelected} />
+      )}
       <button onClick={logout}>Log out</button>
     </main>
   );

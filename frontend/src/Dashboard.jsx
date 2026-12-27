@@ -8,7 +8,7 @@ function dueText(days) {
 }
 
 
-export default function Dashboard() {
+export default function Dashboard({ onOpen }) {
   const [summary, setSummary] = useState(null);
   const [list, setList] = useState(null);
   const [page, setPage] = useState(1);
@@ -52,7 +52,7 @@ const cards = [
       ) : (
         <table>
           <thead>
-            <tr><th>Customer</th><th>Phone</th><th>Appliance</th><th>Expiry</th><th>Status</th></tr>
+            <tr><th>Customer</th><th>Phone</th><th>Appliance</th><th>Expiry</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
             {list.results.map((c) => (
@@ -62,6 +62,7 @@ const cards = [
                 <td>{c.appliance}</td>
                 <td>{c.expiry_date}</td>
                 <td className={c.is_lapsed ? "lapsed" : ""}>{dueText(c.days_left)}</td>
+                <td><button onClick={() => onOpen(c.id)}>Open</button></td>
               </tr>
             ))}
           </tbody>
