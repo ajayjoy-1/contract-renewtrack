@@ -4,7 +4,6 @@ Helps an appliance service company contact customers **before** their annual mai
 
 - **Live app:** https://contract-renewtrack.vercel.app
 - **Repository:** https://github.com/ajayjoy-1/contract-renewtrack
-- **Login:** shared in the submission email
 - The first request can take about a minute while the free server wakes up.
 
 ## The problem
