@@ -1,6 +1,6 @@
 # Contract RenewTrack
 
-Helps an appliance service company contact customers **before** their annual maintenance contracts expire (Scenario 1: Appliance service contracts).
+Helps an appliance service company contact customers **before** their annual maintenance contracts expire.
 
 - **Live app:** https://contract-renewtrack.vercel.app
 - **Repository:** https://github.com/ajayjoy-1/contract-renewtrack
@@ -139,23 +139,6 @@ Open http://localhost:5173.
 - Root directory: `frontend`, framework preset: Vite
 - Variable: `VITE_API_URL=https://<render-address>/api`
 
-Set `CORS_ALLOWED_ORIGINS` on Render to the Vercel address, without a trailing slash.
-
-## Deployment
-**Database (Render):** create a PostgreSQL database and copy its Internal Database URL.
-
-**Backend (Render web service)**
-- Root directory: `backend`
-- Build command: `bash build.sh` (installs packages, collects static files, migrates and loads demo data)
-- Start command: `gunicorn config.wsgi:application`
-- Variables: `SECRET_KEY`, `DEBUG=False`, `DATABASE_URL`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `PYTHON_VERSION=3.12.7`, `DEMO_PASSWORD`, `ADMIN_PASSWORD`
-
-**Frontend (Vercel)**
-- Root directory: `frontend`, framework preset: Vite
-- Variable: `VITE_API_URL=https://<render-address>/api`
-
-Set `CORS_ALLOWED_ORIGINS` on Render to the Vercel address, without a trailing slash.
-
 ## Environment variables
 | Name | Used for |
 |---|---|
@@ -182,7 +165,7 @@ All sample data is made up. It includes upcoming and lapsed contracts, plus thre
 | Payments and invoices | Not part of the renewal problem |
 | Technician scheduling | A separate problem |
 | User roles | One office login is enough for a prototype |
-| Mobile app | The website is enough for now |
+
 
 ## Known limitations
 - Login tokens do not expire.
