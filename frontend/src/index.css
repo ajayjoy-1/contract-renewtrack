@@ -1,10 +1,33 @@
-body { font-family: system-ui, sans-serif; margin: 24px; }
-input, button { display: block; margin: 8px 0; padding: 10px; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f9; color: #17212f; }
 
-button { display: inline-block; margin-right: 8px; }
-.cards { display: flex; flex-wrap: wrap; gap: 12px; }
-.card { border: 1px solid #ccc; border-radius: 8px; padding: 16px; min-width: 140px; }
-.card strong { display: block; font-size: 28px; }
-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+/* Page */
+main { max-width: 1000px; margin: 0 auto; padding: 20px; }
+h1 { color: #14233b; margin: 8px 0 16px; }
+
+/* Menu */
+nav { display: flex; flex-wrap: wrap; gap: 8px; background: #14233b; padding: 10px; border-radius: 10px; }
+
+/* Buttons and inputs */
+button { background: #1d4ed8; color: white; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+button:hover { background: #1e3a8a; }
+button:disabled { background: #9aa5b1; cursor: default; }
+input, select { display: block; width: 100%; max-width: 360px; margin: 8px 0; padding: 10px; border: 1px solid #b8c2cc; border-radius: 8px; font: inherit; }
+
+/* Forms, including login */
+form { background: white; border: 1px solid #dde3ea; border-radius: 10px; padding: 16px; margin: 16px 0; }
+#root > form { max-width: 360px; margin: 80px auto; padding: 28px; }
+#root > form input, #root > form button { width: 100%; max-width: none; }
+
+/* Dashboard cards */
+.cards { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.card { flex: 1; min-width: 140px; background: white; border: 1px solid #dde3ea; border-top: 4px solid #1d4ed8; border-radius: 10px; padding: 16px; }
+.card strong { display: block; font-size: 30px; margin-top: 6px; }
+
+/* Tables */
+table { display: block; overflow-x: auto; border-collapse: collapse; background: white; border-radius: 10px; margin-bottom: 12px; }
+th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid #e8ecf1; white-space: nowrap; }
+th { font-size: 13px; color: #526070; }
+tbody { width: 100%; }
+
 .lapsed { color: #b91c1c; font-weight: bold; }
